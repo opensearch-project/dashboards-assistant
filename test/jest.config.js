@@ -42,9 +42,15 @@ module.exports = {
     escapeString: true,
     printBasicPrototype: true,
   },
+  transform: {
+    // Also transform .mjs so ESM-only deps (e.g. @csstools/css-calc, pulled in by jsdom 27) load under Jest.
+    '^.+\\.(js|jsx|ts|tsx|mjs)$': 'babel-jest',
+  },
   transformIgnorePatterns: [
     // ignore all node_modules except those which require babel transforms to handle dynamic import()
     // since ESM modules are not natively supported in Jest yet (https://github.com/facebook/jest/issues/4842)
-    '[/\\\\]node_modules(?![\\/\\\\](monaco-editor|weak-lru-cache|ordered-binary|d3-color|axios|query-string|decode-uri-component|filter-obj|split-on-first|@elastic[/\\\\]charts|uuid))[/\\\\].+\\.js$',
+    // jsdom 27 depends on ESM-only packages: @exodus/bytes, @csstools/*, @asamuzakjp/*, parse5, entities.
+    // Match against every node_modules segment so nested copies (e.g. jsdom/node_modules/parse5) are transformed too.
+    '^(?!.*[/\\\\]node_modules[/\\\\](?:monaco-editor|weak-lru-cache|ordered-binary|d3-color|axios|query-string|decode-uri-component|filter-obj|split-on-first|@elastic[/\\\\]charts|uuid|@exodus[/\\\\]bytes|@csstools|@asamuzakjp|parse5|entities)[/\\\\]).*[/\\\\]node_modules[/\\\\].+\\.m?js$',
   ],
 };
